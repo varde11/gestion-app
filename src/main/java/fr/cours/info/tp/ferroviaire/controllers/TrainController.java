@@ -17,6 +17,6 @@ public class TrainController {
 
     @GetMapping(TrainApi.PATH_CONSULTER_TRAIN)
     public Train consulterTrain(@RequestParam(value = "matricule", required = true) String matricule) {
-        return service.creer(matricule);
+        return service.rechercher(matricule);
     }
 }
