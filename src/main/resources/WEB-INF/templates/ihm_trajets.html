@@ -1,0 +1,42 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Trajets')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <p th:replace="~{fragments/page :: erreur}"></p>
+    <h1>Trajets</h1>
+    <p><a class="bouton" th:href="@{/ihm/trajets/saisie}">Nouveau trajet</a></p>
+
+    <section>
+        <p class="vide" th:if="${#lists.isEmpty(trajets)}">Aucun trajet.</p>
+        <table th:unless="${#lists.isEmpty(trajets)}">
+            <thead><tr><th>Date</th><th>Train</th><th>Étapes</th><th>Voies</th><th>Réservations</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="vue : ${trajets}" th:with="trajet=${vue.trajet}">
+                <td th:text="${#temporals.format(trajet.heureDepart, 'dd/MM/yyyy')}"></td>
+                <td th:text="${trajet.matriculeTrain ?: 'À définir'}"></td>
+                <td>
+                    <div th:each="etape : ${trajet.etapes}">
+                        <span th:if="${etape.heureArrivee}" th:text="${#temporals.format(etape.heureArrivee, 'HH:mm')}"></span>
+                        <span th:if="${etape.heureArrivee != null and etape.heureDepart != null}">→</span>
+                        <span th:if="${etape.heureDepart}" th:text="${#temporals.format(etape.heureDepart, 'HH:mm')}"></span>
+                        <span th:text="|${etape.gare}, quai ${etape.quai}|"></span>
+                    </div>
+                </td>
+                <td th:text="${#strings.listJoin(vue.voies, ', ')}"></td>
+                <td th:text="${vue.reservations}"></td>
+                <td>
+                    <a class="bouton" th:href="@{/ihm/trajets/saisie(id=${trajet.id})}">Modifier</a>
+                    <form method="post" th:action="@{/ihm/trajets/supprimer}">
+            <input type="hidden" name="id" th:value="${trajet.id}" />
+            <button type="submit" class="danger">Supprimer</button>
+        </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

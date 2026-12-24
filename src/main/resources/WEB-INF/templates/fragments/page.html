@@ -1,0 +1,20 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:fragment="entete(titre)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${titre} + ' – Gestion ferroviaire'">Gestion ferroviaire</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<header th:fragment="menu">
+    <strong>Gestion ferroviaire</strong>
+    <nav>
+        <a th:href="@{/ihm/reseau}">Réseau</a>
+        <a th:href="@{/ihm/trains}">Trains</a>
+        <a th:href="@{/ihm/trajets}">Trajets</a>
+    </nav>
+</header>
+<p th:fragment="erreur" th:if="${erreur}" class="erreur" role="alert" th:text="${erreur}"></p>
+</body>
+</html>

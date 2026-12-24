@@ -1,10 +1,51 @@
 <!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Train</title>
-    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
-</head>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Train')}"></head>
 <body>
-<p th:text="'Train ' + ${train.matricule} + ' ! '" />
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <p th:replace="~{fragments/page :: erreur}"></p>
+    <h1 th:text="'Train ' + ${train.matricule} + ' ! '"></h1>
+
+    <section>
+        <h2>Caractéristiques</h2>
+        <form method="post" th:action="@{/ihm/trains/modifier}">
+            <input type="hidden" name="matricule" th:value="${train.matricule}" />
+            <label>Type<select name="type"><option th:each="t : ${types}" th:value="${t.name()}" th:text="${t}" th:selected="${t == train.type}"></option></select></label>
+            <label>Vitesse max (km/h)<input type="number" name="vitesseMaxKmh" min="1" required th:value="${train.vitesseMaxKmh}" /></label>
+            <button type="submit">Modifier</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Wagons</h2>
+        <table th:unless="${#lists.isEmpty(train.wagons)}">
+            <thead><tr><th>Numéro</th><th>Places</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="wagon : ${train.wagons}">
+                <td th:text="${wagon.numero}"></td>
+                <td th:text="${wagon.places.size()}"></td>
+                <td><form method="post" th:action="@{/ihm/trains/wagons/supprimer}">
+            <input type="hidden" name="matricule" th:value="${train.matricule}" />
+            <input type="hidden" name="numero" th:value="${wagon.numero}" />
+            <button type="submit" class="danger">Supprimer</button>
+        </form></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="vide" th:if="${#lists.isEmpty(train.wagons)}">Aucun wagon.</p>
+        <h3>Ajouter un wagon</h3>
+        <form method="post" th:action="@{/ihm/trains/wagons}">
+            <input type="hidden" name="matricule" th:value="${train.matricule}" />
+            <label>Places<input type="number" name="nombrePlaces" min="1" required max="200" /></label>
+            <button type="submit">Ajouter</button>
+        </form>
+    </section>
+
+    <form method="post" th:action="@{/ihm/trains/supprimer}">
+            <input type="hidden" name="matricule" th:value="${train.matricule}" />
+            <button type="submit" class="danger">Supprimer le train</button>
+        </form>
+</main>
 </body>
 </html>

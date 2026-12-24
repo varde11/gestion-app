@@ -1,0 +1,108 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Réseau')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <p th:replace="~{fragments/page :: erreur}"></p>
+    <h1>Réseau ferroviaire</h1>
+
+    <section>
+        <h2>Gares</h2>
+        <table>
+            <thead><tr><th>Nom et quais</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="gare : ${gares}">
+                <td><form method="post" th:action="@{/ihm/reseau/gares/modifier}">
+            <input type="hidden" name="nom" th:value="${gare.nom}" />
+            <label>Nom<input type="text" name="nouveauNom" required th:value="${gare.nom}" /></label>
+            <label>Quais<input type="number" name="nombreQuais" min="1" required th:value="${gare.nombreQuais}" /></label>
+            <button type="submit">Modifier</button>
+        </form></td>
+                <td><form method="post" th:action="@{/ihm/reseau/gares/supprimer}">
+            <input type="hidden" name="nom" th:value="${gare.nom}" />
+            <button type="submit" class="danger">Supprimer</button>
+        </form></td>
+            </tr>
+            </tbody>
+        </table>
+        <h3>Ajouter une gare</h3>
+        <form method="post" th:action="@{/ihm/reseau/gares}">
+            <label>Nom<input type="text" name="nom" required /></label>
+            <label>Quais<input type="number" name="nombreQuais" min="1" required /></label>
+            <button type="submit">Ajouter</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Chemins de fer</h2>
+        <table>
+            <thead><tr><th>Code</th><th>Relie</th><th>Distance</th><th>Voies</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="chemin : ${chemins}">
+                <td th:text="${chemin.code}"></td>
+                <td th:text="${#strings.listJoin(chemin.extremites, ' – ')}"></td>
+                <td><form method="post" th:action="@{/ihm/reseau/chemins/modifier}">
+            <input type="hidden" name="code" th:value="${chemin.code}" />
+            <label>km<input type="number" name="distanceKm" min="0.1" step="0.1" required th:value="${chemin.distanceKm}" /></label>
+            <button type="submit">Modifier</button>
+        </form></td>
+                <td>
+                    <div th:each="voie : ${chemin.voies}">
+                        <span th:text="|Voie ${voie.numero} : ${voie.vitesseMaxKmh} km/h|"></span>
+                        <form method="post" th:action="@{/ihm/reseau/voies/supprimer}">
+            <input type="hidden" name="code" th:value="${chemin.code}" />
+            <input type="hidden" name="numero" th:value="${voie.numero}" />
+            <button type="submit" class="danger">Supprimer</button>
+        </form>
+                    </div>
+                </td>
+                <td><form method="post" th:action="@{/ihm/reseau/chemins/supprimer}">
+            <input type="hidden" name="code" th:value="${chemin.code}" />
+            <button type="submit" class="danger">Supprimer</button>
+        </form></td>
+            </tr>
+            </tbody>
+        </table>
+        <h3>Ajouter un chemin de fer</h3>
+        <form method="post" th:action="@{/ihm/reseau/chemins}">
+            <label>Code<input type="text" name="code" required /></label>
+            <label>Distance (km)<input type="number" name="distanceKm" min="0.1" step="0.1" required /></label>
+            <button type="submit">Ajouter</button>
+        </form>
+        <h3>Ajouter une voie</h3>
+        <form method="post" th:action="@{/ihm/reseau/voies}">
+            <label>Chemin de fer<select name="code" required><option th:each="c : ${chemins}" th:value="${c.code}" th:text="${c.code}"></option></select></label>
+            <label>Numéro<input type="number" name="numero" min="1" required /></label>
+            <label>Vitesse max (km/h)<input type="number" name="vitesseMaxKmh" min="1" required /></label>
+            <button type="submit">Ajouter</button>
+        </form>
+        <h3>Raccorder à une gare</h3>
+        <form method="post" th:action="@{/ihm/reseau/chemins/gare}">
+            <label>Chemin de fer<select name="code" required><option th:each="c : ${chemins}" th:value="${c.code}" th:text="${c.code}"></option></select></label>
+            <label>Gare<select name="nom" required><option th:each="g : ${gares}" th:value="${g.nom}" th:text="${g.nom}"></option></select></label>
+            <button type="submit">Raccorder</button>
+        </form>
+        <h3>Raccorder deux chemins de fer</h3>
+        <form method="post" th:action="@{/ihm/reseau/chemins/raccorder}">
+            <label>Premier<select name="code1" required><option th:each="c : ${chemins}" th:value="${c.code}" th:text="${c.code}"></option></select></label>
+            <label>Second<select name="code2" required><option th:each="c : ${chemins}" th:value="${c.code}" th:text="${c.code}"></option></select></label>
+            <button type="submit">Raccorder</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Aiguillages</h2>
+        <ul><li th:each="aiguillage : ${aiguillages}" th:text="${aiguillage}"></li></ul>
+        <p class="vide" th:if="${#lists.isEmpty(aiguillages)}">Aucun aiguillage.</p>
+        <form method="post" th:action="@{/ihm/reseau/aiguillages}">
+            <label>De<select name="code1" required><option th:each="c : ${chemins}" th:value="${c.code}" th:text="${c.code}"></option></select></label>
+            <label>Voie<input type="number" name="numero1" min="1" required /></label>
+            <label>Vers<select name="code2" required><option th:each="c : ${chemins}" th:value="${c.code}" th:text="${c.code}"></option></select></label>
+            <label>Voie<input type="number" name="numero2" min="1" required /></label>
+            <button type="submit">Ajouter</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

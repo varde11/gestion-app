@@ -1,0 +1,35 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Trains')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <p th:replace="~{fragments/page :: erreur}"></p>
+    <h1>Trains</h1>
+
+    <section>
+        <table>
+            <thead><tr><th>Matricule</th><th>Type</th><th>Vitesse max</th><th>Wagons</th></tr></thead>
+            <tbody>
+            <tr th:each="train : ${trains}">
+                <td><a th:href="@{/ihm/train(matricule=${train.matricule})}" th:text="${train.matricule}"></a></td>
+                <td th:text="${train.type}"></td>
+                <td th:text="|${train.vitesseMaxKmh} km/h|"></td>
+                <td th:text="${train.wagons.size()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Ajouter un train</h2>
+        <form method="post" th:action="@{/ihm/trains}">
+            <label>Matricule<input type="text" name="matricule" required /></label>
+            <label>Type<select name="type"><option th:each="t : ${types}" th:value="${t.name()}" th:text="${t}"></option></select></label>
+            <label>Vitesse max (km/h)<input type="number" name="vitesseMaxKmh" min="1" required /></label>
+            <button type="submit">Ajouter</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

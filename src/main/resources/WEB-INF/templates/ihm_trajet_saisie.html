@@ -1,0 +1,43 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Trajet')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <p th:replace="~{fragments/page :: erreur}"></p>
+    <h1 th:text="${id == null ? 'Nouveau trajet' : 'Modifier le trajet'}"></h1>
+
+    <form method="post" th:action="@{/ihm/trajets}" th:object="${demande}">
+        <input type="hidden" name="id" th:if="${id}" th:value="${id}" />
+        <label>Départ<input type="datetime-local" th:field="*{dateDepart}" required /></label>
+        <label>Train
+            <select th:field="*{matricule}">
+                <option value="">À définir</option>
+                <option th:each="train : ${trains}" th:value="${train.matricule}" th:text="${train.matricule}"></option>
+            </select>
+        </label>
+        <section>
+            <h2>Étapes</h2>
+            <p class="vide">Les lignes sans gare sont ignorées. Sans chemin imposé, l'itinéraire le plus court est choisi.</p>
+            <table>
+                <thead><tr><th>Gare</th><th>Quai</th><th>Arrêt (min)</th><th>Chemins imposés pour y arriver</th></tr></thead>
+                <tbody>
+                <tr th:each="etape, i : *{etapes}">
+                    <td>
+                        <select th:field="*{etapes[__${i.index}__].gare}" aria-label="Gare">
+                            <option value=""></option>
+                            <option th:each="gare : ${gares}" th:value="${gare.nom}" th:text="${gare.nom}"></option>
+                        </select>
+                    </td>
+                    <td><input type="number" min="1" th:field="*{etapes[__${i.index}__].quai}" aria-label="Quai" /></td>
+                    <td><input type="number" min="0" th:field="*{etapes[__${i.index}__].arretMinutes}" aria-label="Arrêt" /></td>
+                    <td><input type="text" th:field="*{etapes[__${i.index}__].cheminsImposes}" placeholder="LM-LAV, LAV-REN" aria-label="Chemins imposés" /></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+        <button type="submit">Enregistrer</button>
+    </form>
+</main>
+</body>
+</html>
